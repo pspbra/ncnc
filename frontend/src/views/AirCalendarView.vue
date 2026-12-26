@@ -3,6 +3,7 @@ import { computed, onMounted, onBeforeUnmount, ref } from "vue";
 import { RouterLink } from "vue-router";
 import axios from "axios";
 import { NAlert, NButton, NEmpty, NInput, NSpin, useThemeVars } from "naive-ui";
+import { useMessageStore } from "@/stores/message";
 import {
   calendarEpisodes,
   localDateKey,
@@ -11,6 +12,7 @@ import {
 } from "@/utils/airtime";
 
 const theme = useThemeVars();
+const messageStore = useMessageStore();
 const media = ref<MediaInfo[]>([]);
 const loading = ref(false);
 const error = ref("");
@@ -68,6 +70,29 @@ const weekTitle = computed(
 let timer: number | undefined;
 const controller = new AbortController();
 
+async function copySubscribeUrl() {
+  const url = new URL("/v1/calendar.ics", window.location.origin).toString();
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(url);
+    } else {
+      const textarea = document.createElement("textarea");
+      textarea.value = url;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      const copied = document.execCommand("copy");
+      document.body.removeChild(textarea);
+      if (!copied) throw new Error("copy failed");
+    }
+    messageStore.setMessage("已复制日历订阅链接", "success");
+  } catch {
+    messageStore.setMessage(`复制失败，请手动订阅: ${url}`, "error");
+  }
+}
+
 async function fetchMedia() {
   loading.value = true;
   error.value = "";
@@ -115,7 +140,10 @@ onBeforeUnmount(() => {
         <h1>播出日历</h1>
         <p>按本地时间安排你的观影时光 · {{ timezone }}</p>
       </div>
-      <n-button :loading="loading" @click="fetchMedia">重新加载</n-button>
+      <div class="calendar-actions">
+        <n-button secondary @click="copySubscribeUrl">复制订阅链接</n-button>
+        <n-button :loading="loading" @click="fetchMedia">重新加载</n-button>
+      </div>
     </header>
 
     <div class="calendar-toolbar">
@@ -250,6 +278,12 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   gap: 16px;
   margin-bottom: 28px;
+}
+.calendar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
 }
 .eyebrow {
   color: var(--accent);

@@ -3,6 +3,7 @@ use actix_web::{HttpRequest, HttpResponse};
 
 pub mod app;
 pub mod auth;
+pub mod calendar;
 pub mod download;
 pub mod jackett;
 pub mod logs;
@@ -17,6 +18,7 @@ pub mod upload;
 
 pub use app::*;
 pub use auth::*;
+pub use calendar::*;
 pub use download::*;
 pub use jackett::*;
 pub use logs::*;

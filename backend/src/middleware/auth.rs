@@ -113,7 +113,11 @@ where
     fn call(&self, req: ServiceRequest) -> Self::Future {
         let path = req.path().to_string();
 
-        if path == "/v1/user/login" || path.starts_with("/webui") || path == "/" {
+        if path == "/v1/user/login"
+            || path == "/v1/calendar.ics"
+            || path.starts_with("/webui")
+            || path == "/"
+        {
             let fut = self.service.call(req);
             return Box::pin(async move {
                 let res = fut.await?;

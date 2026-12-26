@@ -296,6 +296,10 @@ async fn main() -> std::io::Result<()> {
                 actix_web::web::get().to(handlers::get_all_media),
             )
             .route(
+                "/v1/calendar.ics",
+                actix_web::web::get().to(handlers::get_calendar_ics),
+            )
+            .route(
                 "/v1/media/{tmdbid}",
                 actix_web::web::get().to(handlers::get_media_by_id),
             )
